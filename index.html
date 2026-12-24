@@ -31,18 +31,20 @@
         var t = localStorage.getItem("theme");
         if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
       } catch (e) {}
-      // Show the intro once. Never hold up a shared project link or a slow page.
+      // Count from when the cover goes up, including time spent loading scripts.
       var seen = false;
       try { seen = localStorage.getItem("intro") === "seen"; } catch (e) {}
-      if (!seen && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         var root = document.documentElement;
+        var introMs = seen ? 1000 : 3000;
+        window.introDeadline = performance.now() + introMs;
         root.classList.add("is-loading");
         setTimeout(function () {
           if (!window.loaderReady) {
             root.classList.remove("is-loading");
             document.dispatchEvent(new Event("intro:end"));
           }
-        }, 850);
+        }, introMs);
       }
     })();
   </script>
@@ -65,7 +67,7 @@
   <script src="assets/vendor/sakuga/words-ur.js" defer></script>
   <script src="assets/vendor/sakuga/sakuga.js" defer></script>
   <script src="assets/js/main.js" defer></script>
-  <script src="assets/js/loader.js" defer></script>
+  <script src="assets/js/loader.js?v=2" defer></script>
   <script src="assets/js/sky.js" defer></script>
 </head>
 <body>

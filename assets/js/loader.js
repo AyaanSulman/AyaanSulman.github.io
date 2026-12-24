@@ -25,9 +25,11 @@
   });
   behind.forEach(function (el) { el.inert = true; });
 
-  // Keep the slash, but budget the whole intro from navigation, not script load.
+  // Leave room for the slash and a brief pause at 100%.
   var began = performance.now();
-  var duration = Math.min(560, Math.max(0, 720 - began));
+  var slashMs = 450;
+  var untilCut = Math.max(0, window.introDeadline - began - slashMs);
+  var duration = Math.max(0, untilCut - 55);
   var over = false;
   bar.said = true;
   function pump(now) {
@@ -35,10 +37,9 @@
     var progress = duration ? Math.max(0, (now - began) / duration) : 1;
     bar.set(Math.min(progress, 1), true);
     if (progress < 1) requestAnimationFrame(pump);
-    else setTimeout(cut, 55);
   }
   requestAnimationFrame(pump);
-  setTimeout(cut, duration + 90);
+  setTimeout(cut, untilCut);
 
   // ---- Skipping -----------------------------------------------------------
   function onKey(e) {
@@ -76,6 +77,6 @@
         fx.puff(x + Math.cos(ang) * f, y + Math.sin(ang) * f, { size: fx.rnd(14, 24), n: 5, vx: i * 30, vy: -26, life: fx.rnd(0.7, 1) });
       }
     }, 55);
-    setTimeout(function () { loader.remove(); ended(); }, 450);
+    setTimeout(function () { loader.remove(); ended(); }, slashMs);
   }
 })();
