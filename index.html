@@ -31,13 +31,18 @@
         var t = localStorage.getItem("theme");
         if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
       } catch (e) {}
-      // Cover the page with the loader from the first paint. If loader.js never arrives, uncover it.
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Show the intro once. Never hold up a shared project link or a slow page.
+      var seen = false;
+      try { seen = localStorage.getItem("intro") === "seen"; } catch (e) {}
+      if (!seen && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         var root = document.documentElement;
         root.classList.add("is-loading");
-        // The full intro plays once; after that it is a short one.
-        try { if (localStorage.getItem("intro") === "seen") root.classList.add("is-short"); } catch (e) {}
-        setTimeout(function () { if (!window.loaderReady) root.classList.remove("is-loading"); }, 6000);
+        setTimeout(function () {
+          if (!window.loaderReady) {
+            root.classList.remove("is-loading");
+            document.dispatchEvent(new Event("intro:end"));
+          }
+        }, 850);
       }
     })();
   </script>
@@ -104,13 +109,14 @@
       <div>
         <h1 class="hero-title" id="hero-title">I build AI products end to end.</h1>
         <p class="hero-sub">
-          <strong>Associate Software Engineer at ElkTech, Lahore.</strong>
-          I've shipped web and mobile apps, AI agents and the backends behind them for clients in the UK, France,
-          Canada and the UAE.
+          <strong>I'm Ayaan, an associate software engineer at ElkTech in Lahore.</strong>
+          I build AI agents, payment systems and apps for clients in four countries.
+          I take features from the database to the screen you tap.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="mailto:ayaan309sulman@gmail.com">Email me</a>
-          <a class="btn btn-ghost" href="resume/AyaanSulman_Resume.pdf" download>Download resume</a>
+          <a class="btn btn-primary" href="#work">View my work</a>
+          <a class="btn btn-ghost" href="mailto:ayaan309sulman@gmail.com">Email me</a>
+          <a class="resume-link" href="resume/AyaanSulman_Resume.pdf" download>Download resume</a>
         </div>
       </div>
       <figure class="hero-photo">
@@ -122,8 +128,8 @@
     <!-- ================= Proof: every number here is explained further down the page ================= -->
     <section class="wrap" aria-label="In numbers">
       <ul class="proof" id="proof">
-        <li><a href="#work"><b class="num" data-count="18">18</b> projects here, for companies, freelance clients and myself</a></li>
-        <li><a href="#work"><b class="num" data-count="4">4</b> countries with clients: the UK, France, Canada and the UAE</a></li>
+        <li><a href="#all-projects"><b class="num" data-count="18">18</b> projects here, for companies, freelance clients and myself</a></li>
+        <li><a href="#all-projects"><b class="num" data-count="4">4</b> countries with clients: the UK, France, Canada and the UAE</a></li>
         <li><a href="#obscuranet"><b class="num" data-count="100">100</b> containers relaying ObscuraNet messages in under 2 seconds</a></li>
         <li><a href="#about"><b>1st of 80</b> in the FCCU Google Developer Student Club contest</a></li>
       </ul>
@@ -133,10 +139,24 @@
     <section class="section" id="work" aria-labelledby="work-title">
       <div class="wrap">
         <div class="section-head">
-          <h2 class="section-title" id="work-title">Work</h2>
-          <p class="section-intro">Grouped by who I did it for: ElkTech, Big Entities, freelance clients, then university and my own.</p>
+          <h2 class="section-title" id="work-title">Featured projects</h2>
         </div>
+        <ul class="featured">
+          <li><a href="#kira">
+            <span><b>Kira</b>AI agents &amp; payments</span>
+            <span>I built the wallet and receipts that let people check what their AI agents did. The client showcased Kira at the Dubai AI Festival.</span>
+          </a></li>
+          <li><a href="#naito">
+            <span><b>Naito</b>Machine learning</span>
+            <span>I combined speech, audio and visual analysis to help creators compare their Reels and see why some took off.</span>
+          </a></li>
+          <li><a href="#obscuranet">
+            <span><b>ObscuraNet</b>Distributed systems</span>
+            <span>Our team built a messaging network without a central server. In a test with 100 Docker containers, messages arrived in under two seconds.</span>
+          </a></li>
+        </ul>
 
+        <h3 class="all-projects" id="all-projects">All projects</h3>
         <!-- ================= Filters (shown by main.js once the controls are ready) ================= -->
         <div class="filters fx-only" role="search" aria-label="Filter projects">
           <sakuga-tabs id="filter-kind" label="Who I did it for">
@@ -913,6 +933,6 @@
   <sakuga-toast class="site-toast"></sakuga-toast>
 
   <!-- Kira: an AI assistant that answers questions about Ayaan (staging) -->
-  <script src="https://app.staging.kiraai.ai/widget/store-agent.js" data-agent="cmxslnenh03ekqs0ie3nrkwtr" async></script>
+  <script src="https://app.staging.kiraai.ai/widget/store-agent.js" data-agent="cmxslnenh03ekqs0ie3nrkwtr" defer></script>
 </body>
 </html>

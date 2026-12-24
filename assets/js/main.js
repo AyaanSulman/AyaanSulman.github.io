@@ -103,6 +103,7 @@
       var inner = b.shadowRoot.querySelector("button");
       inner.setAttribute("role", "link");
       b.addEventListener("click", function () {
+        if (a.hash && a.getAttribute("href").startsWith("#")) { location.hash = a.hash; return; }
         if (file) { download(href); toast("Resume downloading"); return; }
         setTimeout(function () { location.href = href; }, fx.calm ? 0 : HIT);
       });
@@ -185,6 +186,35 @@
       near = e.isIntersecting || e.boundingClientRect.top < 0;
       place();
     }, { rootMargin: "0px 0px -30% 0px" }).observe(contact);
+  }
+
+  // Kira mounts asynchronously in an open shadow root. Preserve the conversation
+  // but start with only the launcher, even if the last visit ended mid-chat.
+  var widget = $('script[data-agent][src*="store-agent.js"]');
+  if (widget) {
+    try { localStorage.removeItem("kira-sa:" + widget.dataset.agent + ":open"); } catch (e) {}
+    var mountKira = function () {
+      var host = $("#kira-store-agent");
+      if (!host || !host.shadowRoot) return;
+      kiraObserver.disconnect();
+      var style = document.createElement("style");
+      style.textContent = [
+        ".kw-teaser { display: none; }",
+        "@media (max-width: 819px) {",
+        "  .kw:not([data-inline]) { right: 12px; bottom: var(--kira-bottom); }",
+        "  .kw[data-avatar=kira] .kw-launch { width: 56px; height: 56px; }",
+        "}",
+        "@media (min-width: 481px) and (max-width: 819px) {",
+        "  .kw:not([data-inline]) .kw-panel { bottom: 62px; max-height: calc(100dvh - var(--kira-bottom) - 74px); }",
+        "}"
+      ].join("\n");
+      host.shadowRoot.appendChild(style);
+      if (quick) quick.classList.add("has-kira");
+    };
+    var kiraObserver = new MutationObserver(mountKira);
+    kiraObserver.observe(document.body, { childList: true });
+    mountKira();
+    widget.addEventListener("error", function () { kiraObserver.disconnect(); });
   }
 
   // ---- Proof strip: the numbers count up once, and the last one lands ---------

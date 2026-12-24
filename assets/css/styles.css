@@ -306,7 +306,9 @@ a:hover { text-decoration-thickness: 2px; }
   line-height: 1.5;
 }
 .hero-sub strong { color: var(--ink); font-weight: 600; }
+.resume-link { font-weight: 700; text-underline-offset: 4px; padding-block: 10px; }
 .hero-actions {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 18px;
@@ -419,6 +421,50 @@ a:hover { text-decoration-thickness: 2px; }
   letter-spacing: -0.025em;
 }
 .section-intro { margin-top: 12px; color: var(--muted); }
+
+@media (max-width: 599px) {
+  .hero-actions { gap: 12px; }
+  .hero-actions sakuga-button::part(button) { font-size: 1rem; padding: 12px 15px; }
+  .hero-actions .resume-link { flex-basis: 100%; }
+}
+
+/* Featured stories share the reader with the project panels below. */
+.featured {
+  list-style: none;
+  background: var(--surface);
+  border: var(--sk-bw) solid var(--ink);
+  border-radius: var(--radius-s);
+  box-shadow: 6px 6px 0 var(--soft);
+  overflow: hidden;
+}
+.featured li + li { border-top: var(--sk-bw) solid var(--ink); }
+.featured a {
+  display: grid;
+  grid-template-columns: minmax(200px, 28%) 1fr auto;
+  align-items: center;
+  gap: 30px;
+  padding: 24px 32px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.featured a:hover, .featured a:focus-visible { background: color-mix(in srgb, var(--soft) 20%, var(--surface)); }
+.featured a:focus-visible { outline-offset: -5px; }
+.featured a::after { content: "→"; color: var(--ink); font-size: var(--step-2); }
+.featured span:first-child { color: var(--accent); font-size: var(--step--1); font-weight: 700; }
+.featured b {
+  display: block;
+  font-size: var(--step-2);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -.035em;
+  color: var(--ink);
+}
+.all-projects { margin: 64px 0 24px; font-size: var(--step-2); }
+@media (max-width: 719px) {
+  .featured a { grid-template-columns: 1fr auto; gap: 10px; padding: 18px; }
+  .featured a::after { grid-area: 1 / 2; }
+  .featured span + span { grid-column: 1 / -1; }
+}
 
 /* ---------- Projects: one shared layout for every project ---------- */
 .group-title {
@@ -697,6 +743,12 @@ sakuga-tooltip::part(tip) { font-size: 15px; font-weight: 700; line-height: 1.3;
 }
 .site-toast::part(toast) { width: 100%; pointer-events: auto; }
 
+/* Keep chat out of the reader, including when the widget arrives late. */
+.is-loading #kira-store-agent, .is-reading #kira-store-agent,
+#reader:not([hidden]) ~ #kira-store-agent { display: none; }
+#kira-store-agent { --kira-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.bar-up #kira-store-agent { --kira-bottom: calc(max(16px, env(safe-area-inset-bottom)) - 6px); }
+
 /* Phone bar */
 .quick-bar { display: none; }
 @media (max-width: 819px) {
@@ -714,8 +766,14 @@ sakuga-tooltip::part(tip) { font-size: 15px; font-weight: 700; line-height: 1.3;
     transition: transform .25s cubic-bezier(.2, .7, .2, 1), visibility 0s .25s;
   }
   .bar-up .quick-bar { visibility: visible; transform: none; transition-delay: 0s; }
+  /* Reserve a 56px seat for Kira only when the widget actually mounted. */
+  .quick-bar.has-kira { padding-right: 80px; }
   .quick-bar sakuga-button { flex: 1; }
   .quick-bar sakuga-button::part(button) { width: 100%; min-height: 44px; }
+  @media (max-width: 359px) {
+    .quick-bar.has-kira { gap: 8px; padding-left: 10px; }
+    .quick-bar.has-kira sakuga-button::part(button) { padding-inline: 8px; }
+  }
   .bar-up .site-toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
 
@@ -943,7 +1001,7 @@ sakuga-tooltip::part(tip) { font-size: 15px; font-weight: 700; line-height: 1.3;
 .loader.is-hit .loader-half { background: var(--ink); }
 .loader.is-cut { pointer-events: none; }
 .loader.is-cut .loader-inner, .loader.is-cut .loader-skip { visibility: hidden; }
-.loader.is-cut .loader-half { transition: transform .62s cubic-bezier(.6, 0, .2, 1) .06s; }
+.loader.is-cut .loader-half { transition: transform .34s cubic-bezier(.6, 0, .2, 1); }
 .loader.is-apart .loader-half-a { transform: translate(-70%, -70%); }
 .loader.is-apart .loader-half-b { transform: translate(70%, 70%); }
 

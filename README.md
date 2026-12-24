@@ -10,7 +10,7 @@ Ayaan Sulman's portfolio. Plain HTML, CSS and JavaScript: no framework, no build
 | `404.html` | Page shown for broken links. |
 | `assets/css/styles.css` | All styles. Colors for light and dark themes are tokens at the top. |
 | `assets/js/main.js` | Theme switch, project filters, contact note, buttons, footer year. |
-| `assets/js/loader.js` | The intro: full on a first visit, about a second after that. Delete its script tag, the `#loader` div and the `is-loading` lines in the `<head>` to remove it. |
+| `assets/js/loader.js` | The short intro plays once and skips direct links and reduced motion. Delete its script tag, the `#loader` div and the `is-loading` lines in the `<head>` to remove it. |
 | `assets/js/sky.js` | The day and night sky behind the page. Remove its script tags for a plain background. |
 | `assets/vendor/sakuga/` | Sakuga VFX: `sakuga.js` (core and ten controls, with one line changed so the words can be replaced) and `toggle.js` (the painted switch). `words-ur.js` holds the Urdu sound effects; remove its script tags to get the Japanese back. |
 | `assets/fonts/` | Schibsted Grotesk (SIL Open Font License, see `OFL.txt`). |

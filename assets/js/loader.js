@@ -25,41 +25,20 @@
   });
   behind.forEach(function (el) { el.inert = true; });
 
-  // ---- What is really loading --------------------------------------------
-  var photo = document.querySelector(".hero-photo img");
-  var jobs = [
-    document.fonts ? document.fonts.ready : null,
-    photo && photo.decode ? photo.decode() : null,
-    document.querySelector(".theme-toggle, .theme-fx") && window.customElements
-      ? customElements.whenDefined("sakuga-toggle") : null
-  ];
-  var finished = 0;
-  jobs.forEach(function (job) {
-    var tick = function () { finished++; };
-    Promise.resolve(job).then(tick, tick);
-  });
-
-  // The bar never outruns the real work, and takes at least MIN so the cloud gets its ride.
-  // After the first visit it is over in about a second.
-  var short = root.classList.contains("is-short");
-  var MIN = short ? 450 : 1800, MAX = short ? 1500 : 6000, HOLD = short ? 260 : 850;
+  // Keep the slash, but budget the whole intro from navigation, not script load.
   var began = performance.now();
+  var duration = Math.min(560, Math.max(0, 720 - began));
   var over = false;
-
-  function pump() {
+  bar.said = true;
+  function pump(now) {
     if (over) return;
-    if (short) bar.said = true;                           // no time for the rumble
-    var t = performance.now() - began;
-    var u = Math.min(1, t / MIN);
-    var paced = u + Math.sin(u * Math.PI * 4) * 0.045;    // in surges
-    var real = t > MAX ? 1 : finished / jobs.length;
-    bar.set(u >= 1 && real >= 1 ? 1 : Math.min(paced, 0.12 + real * 0.83), short);
-    requestAnimationFrame(pump);
+    var progress = duration ? Math.max(0, (now - began) / duration) : 1;
+    bar.set(Math.min(progress, 1), true);
+    if (progress < 1) requestAnimationFrame(pump);
+    else setTimeout(cut, 55);
   }
   requestAnimationFrame(pump);
-
-  bar.addEventListener("sakuga:done", function () { setTimeout(cut, HOLD); });
-  setTimeout(cut, MAX + 2500);                            // whatever happens, let people in
+  setTimeout(cut, duration + 90);
 
   // ---- Skipping -----------------------------------------------------------
   function onKey(e) {
@@ -96,7 +75,7 @@
         var f = i * 0.19 * diag;
         fx.puff(x + Math.cos(ang) * f, y + Math.sin(ang) * f, { size: fx.rnd(14, 24), n: 5, vx: i * 30, vy: -26, life: fx.rnd(0.7, 1) });
       }
-    }, 110);
-    setTimeout(function () { loader.remove(); ended(); }, 900);
+    }, 55);
+    setTimeout(function () { loader.remove(); ended(); }, 450);
   }
 })();
